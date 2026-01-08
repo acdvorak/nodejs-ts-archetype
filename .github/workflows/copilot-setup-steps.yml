@@ -1,0 +1,51 @@
+# .github/workflows/copilot-setup-steps.yml
+name: 'Copilot Setup Steps'
+
+# Automatically run the setup steps when they are changed to allow for easy
+# validation, while also allowing manual testing through the repository's
+# "Actions" tab. Copilot will also run this automatically before it starts.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js (latest LTS)
+        uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate import graph
+        run: npm run lint:imports --if-present
+
+      - name: Check types
+        run: npm run typecheck --if-present
+
+      - name: Check formatting
+        run: npm run format:check --if-present
+
+      - name: ESLint
+        run: npm run lint:eslint --if-present
+
+      - name: Unit tests
+        run: npm test --if-present
+
+      - name: Build project
+        run: npm run build --if-present
